@@ -12,6 +12,7 @@ import streamlit as st
 from drone_agent import ask, store
 from drone_agent.events import Event, parse_scenario
 from drone_agent.memory import build_memory
+from drone_agent.compare import render_comparison
 from drone_agent.panels import render_queue, render_search, render_timeline
 from drone_agent.rules import evaluate
 from drone_agent.ui import (DB_PATH, SCENARIOS_DIR, WIDE, inject_css,
@@ -132,7 +133,7 @@ def main() -> None:
                       unsafe_allow_html=True)
 
     tabs = st.tabs(["Live Monitor", "Timeline", "Action Queue", "Frame Search",
-                    "Ask the Agent", "About"])
+                    "Memory vs Single-frame", "Ask the Agent", "About"])
     with tabs[0]:
         render_live(st.session_state.events, alerts)
     with tabs[1]:
@@ -142,8 +143,10 @@ def main() -> None:
     with tabs[3]:
         render_search()
     with tabs[4]:
-        render_ask()
+        render_comparison()
     with tabs[5]:
+        render_ask()
+    with tabs[6]:
         render_about()
 
 

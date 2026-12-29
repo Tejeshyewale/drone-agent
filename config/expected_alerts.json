@@ -1,0 +1,8 @@
+{
+  "person_main_gate_night": ["night_intrusion"],
+  "delivery_driver_noon": ["restricted_zone"],
+  "truck_enters_twice": ["restricted_zone", "visit"],
+  "person_gap_three_min": ["restricted_zone", "loiter"],
+  "blurry_night_detection": ["low_confidence"],
+  "full_day_patrol": ["restricted_zone", "visit", "loiter", "night_intrusion", "low_confidence", "observation_loss"]
+}
