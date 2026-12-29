@@ -100,7 +100,7 @@ def render_custom_frame() -> None:
         event, found = st.session_state.custom_result
         esc = html.escape
         st.markdown(
-            f"<div class='replay'>Parsed → <b>{esc(event.label)}</b> · {esc(event.zone)} · "
+            f"<div class='replay'>Parsed: <b>{esc(event.label)}</b> · {esc(event.zone)} · "
             f"{esc(event.activity)} · {esc(str(event.attributes) if event.attributes else 'no attributes')} · "
             f"confidence {event.confidence:.2f} · gap {event.gap_before_s} s</div>",
             unsafe_allow_html=True)

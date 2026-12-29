@@ -65,7 +65,7 @@ def render_timeline(events: list[Event]) -> None:
             segments.append((cursor, day_end, "gap"))
         bars = "".join(
             f"<div class='seg-{kind}' style='width:{(end - start).total_seconds() / TOTAL_S * 100:.4f}%' "
-            f"title='{start:%H:%M} → {end:%H:%M} {kind}'></div>"
+            f"title='{start:%H:%M} to {end:%H:%M} {kind}'></div>"
             for start, end, kind in segments)
         dots = "".join(
             f"<span class='dot' style='left:{(datetime.fromisoformat(e.ts_start) - day_start).total_seconds() / TOTAL_S * 100:.4f}%' "
