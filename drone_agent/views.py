@@ -12,6 +12,7 @@ import streamlit as st
 
 from drone_agent import store
 from drone_agent.alerts import Alert
+from drone_agent.details import details_markdown
 from drone_agent.events import (ZONES, Event, parse_activity, parse_attributes,
                                 parse_label, parse_scenario, parse_zone, validate)
 from drone_agent.mapview import property_svg
@@ -123,4 +124,6 @@ def render_live(events: list[Event], alerts: list[Alert]) -> None:
                     unsafe_allow_html=True)
         for alert in matching:
             st.markdown(alert_card(alert), unsafe_allow_html=True)
+            with st.expander("Alert details"):
+                st.markdown(details_markdown(alert, events))
     render_custom_frame()
