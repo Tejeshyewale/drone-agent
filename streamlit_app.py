@@ -39,27 +39,39 @@ def _llm_key() -> str:
         return ""
 
 
+EXAMPLES = ["What objects were in the video?", "show all truck events",
+            "What did the drone miss?", "any alerts?", "where were the objects?"]
+
+
 def render_ask() -> None:
     st.markdown("<div class='section-title'>Ask the Agent</div>", unsafe_allow_html=True)
-    st.caption("Answers come only from the SQLite event index — never from guesses.")
+    st.caption("Answers come only from the SQLite event index - never from guesses, "
+               "and every answer cites its frames.")
     db_events = store.query_by_time(DB_PATH, *WIDE)
     alerts = evaluate(db_events)
     st.info(ask.summarize(db_events, alerts))
+    st.markdown("<div class='section-title'>Example questions</div>", unsafe_allow_html=True)
+    picked = None
+    for column, example in zip(st.columns(len(EXAMPLES)), EXAMPLES):
+        if column.button(example, key=f"example::{example}", width="stretch"):
+            picked = example
     question = st.text_input("Question", key="ask_question",
-                             placeholder="What objects were in the video?")
-    if st.button("Ask", key="ask_btn") and question.strip():
+                             placeholder="Type your own question...")
+    asked = picked or (question if st.button("Ask", key="ask_btn") else "")
+    if asked and asked.strip():
         key = _llm_key()
         mode = "LLM"
         try:
-            reply = (ask.ask_llm(question, db_events, alerts, key) if key
-                     else ask.answer(question, db_events, alerts))
+            reply = (ask.ask_llm(asked, db_events, alerts, key) if key
+                     else ask.answer(asked, db_events, alerts))
         except Exception as exc:  # LLM failed -> labelled fallback, no traceback
-            reply = ask.answer(question, db_events, alerts)
+            reply = ask.answer(asked, db_events, alerts)
             mode = f"rule-based fallback (LLM failed: {exc})"
         if not key:
             mode = "rule-based fallback (no OPENAI_API_KEY in st.secrets)"
-        st.markdown(f"<div class='replay'>Answered by <b>{html.escape(mode)}</b></div>",
-                    unsafe_allow_html=True)
+        st.markdown(
+            f"<div class='replay'>Asked: {html.escape(asked)}<br>"
+            f"Answered by <b>{html.escape(mode)}</b></div>", unsafe_allow_html=True)
         st.markdown(f"<div class='reason'>{html.escape(reply)}</div>", unsafe_allow_html=True)
 
 

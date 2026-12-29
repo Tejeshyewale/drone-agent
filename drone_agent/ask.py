@@ -28,6 +28,14 @@ def _entities(events: list[Event]) -> dict[str, list[Event]]:
     return grouped
 
 
+def cite(frames: list[str], limit: int = 8) -> str:
+    """' [frames: s3-f1, s3-f2]' so every answer can be traced to the index."""
+    unique = list(dict.fromkeys(frames))
+    shown = ", ".join(unique[:limit])
+    more = f" +{len(unique) - limit} more" if len(unique) > limit else ""
+    return f" [frames: {shown}{more}]"
+
+
 def summarize(events: list[Event], alerts: list[Alert]) -> str:
     """One-sentence summary of everything currently in the database."""
     if not events:
@@ -41,6 +49,7 @@ def summarize(events: list[Event], alerts: list[Alert]) -> str:
         f"On {day} the drone indexed {len({e.frame_id for e in events})} frames holding "
         f"{len(events)} observations ({', '.join(f'{n} {label}' for label, n in counts.items())}) "
         f"in {', '.join(zones)}, raising {loud} alert(s) and {review} item(s) for human review."
+        + cite([e.frame_id for e in events])
     )
 
 
@@ -71,7 +80,8 @@ def _describe(word: str, hits: list[Event]) -> str:
         detail = observations[0].attributes
         suffix = f" ({', '.join(f'{k} {v}' for k, v in detail.items())})" if detail else ""
         parts.append(f"{entity_id or word} in {observations[0].zone} at {times}{suffix}")
-    return f"{len(hits)} {word} observation(s): " + "; ".join(parts) + "."
+    return (f"{len(hits)} {word} observation(s): " + "; ".join(parts) + "."
+            + cite([e.frame_id for e in hits]))
 
 
 def _gap_events(events: list[Event]) -> str:
@@ -80,7 +90,8 @@ def _gap_events(events: list[Event]) -> str:
         return "Every zone in the database was observed continuously — no unobserved stretches."
     parts = [f"{e.zone} at {e.ts_start[11:16]} ({e.gap_before_s} s unobserved)" for e in gappy]
     return ("Unobserved stretches: " + "; ".join(parts)
-            + " — never assume presence across these; re-check instead.")
+            + " - never assume presence across these; re-check instead."
+            + cite([e.frame_id for e in gappy]))
 
 
 def answer(question: str, events: list[Event], alerts: list[Alert]) -> str:
@@ -95,14 +106,17 @@ def answer(question: str, events: list[Event], alerts: list[Alert]) -> str:
             return "No alerts are recorded for the indexed frames."
         top = [a for a in alerts if is_alert(a)] or alerts
         return ("Alerts: " + "; ".join(
-            f"{a.severity} {a.rule.replace('_', ' ')} at {a.zone} {a.ts[11:16]}" for a in top) + ".")
+            f"{a.severity} {a.rule.replace('_', ' ')} at {a.zone} {a.ts[11:16]}" for a in top)
+            + "." + cite([frame for a in top for frame in a.evidence]))
     if any(word in q for word in ("zone", "where")):
         per_zone = Counter(e.zone for e in events)
         return ("Observations by zone: "
-                + ", ".join(f"{zone}: {n}" for zone, n in per_zone.most_common()) + ".")
+                + ", ".join(f"{zone}: {n}" for zone, n in per_zone.most_common()) + "."
+                + cite([e.frame_id for e in events]))
     if any(word in q for word in ("when", "time", "clock")):
         times = sorted(e.ts_start for e in events)
-        return f"The indexed frames run from {times[0][11:16]} to {times[-1][11:16]} on {times[0][:10]}."
+        return (f"The indexed frames run from {times[0][11:16]} to {times[-1][11:16]} "
+                f"on {times[0][:10]}." + cite([e.frame_id for e in events]))
     found = _label_events(q, events)
     if found and not any(word in q for word in COUNTER_WORDS):
         return _describe(*found)

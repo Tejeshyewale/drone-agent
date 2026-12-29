@@ -67,3 +67,19 @@ def test_db_facts_is_json_with_events_and_alerts() -> None:
     assert facts["events"][0]["gap_before_s"] == 0
     assert facts["alerts"][0]["severity"] == "review"
     assert "summary" in facts
+
+
+def test_answers_cite_frame_ids() -> None:
+    truck = answer("show all truck events", load("truck_enters_twice"), [])
+    assert "[frames:" in truck and "s3-f1" in truck and "s3-f2" in truck
+    objects = answer("What objects were in the video?",
+                     load("person_main_gate_night", "truck_enters_twice"), [])
+    assert "[frames:" in objects and "s1-f1" in objects
+    gap = answer("what did the drone miss?", load("person_gap_three_min"), [])
+    assert "s4-f2" in gap  # the frame that came back after the gap
+    events = load("person_main_gate_night")
+    alerts = evaluate(events, HOURS)
+    fired = answer("any alerts?", events, alerts)
+    assert "s1-f1" in fired
+    where = answer("where were the objects?", load("truck_enters_twice"), [])
+    assert "s3-f1" in where
