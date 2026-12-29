@@ -4,16 +4,17 @@ Run with:  streamlit run streamlit_app.py
 """
 from __future__ import annotations
 
+import html
 from pathlib import Path
 
 import streamlit as st
 
-from drone_agent import store
+from drone_agent import ask, store
 from drone_agent.events import Event, parse_scenario
 from drone_agent.memory import build_memory
 from drone_agent.panels import render_search, render_timeline
 from drone_agent.rules import evaluate
-from drone_agent.ui import (DB_PATH, SCENARIOS_DIR, WIDE, empty_state, inject_css,
+from drone_agent.ui import (DB_PATH, SCENARIOS_DIR, WIDE, inject_css,
                             render_kpis)
 from drone_agent.views import do_replay, render_live
 
@@ -29,8 +30,36 @@ def ensure_db() -> None:
     store.insert_events(DB_PATH, build_memory(events).events)
 
 
+def _llm_key() -> str:
+    """Read the LLM key from st.secrets only; never from code or files here."""
+    try:
+        return str(st.secrets["OPENAI_API_KEY"])
+    except Exception:
+        return ""
+
+
 def render_ask() -> None:
-    st.markdown(empty_state("Ask the Agent arrives in Phase 3 — it will answer from the database only."))
+    st.markdown("<div class='section-title'>Ask the Agent</div>", unsafe_allow_html=True)
+    st.caption("Answers come only from the SQLite event index — never from guesses.")
+    db_events = store.query_by_time(DB_PATH, *WIDE)
+    alerts = evaluate(db_events)
+    st.info(ask.summarize(db_events, alerts))
+    question = st.text_input("Question", key="ask_question",
+                             placeholder="What objects were in the video?")
+    if st.button("Ask", key="ask_btn") and question.strip():
+        key = _llm_key()
+        mode = "LLM"
+        try:
+            reply = (ask.ask_llm(question, db_events, alerts, key) if key
+                     else ask.answer(question, db_events, alerts))
+        except Exception as exc:  # LLM failed -> labelled fallback, no traceback
+            reply = ask.answer(question, db_events, alerts)
+            mode = f"rule-based fallback (LLM failed: {exc})"
+        if not key:
+            mode = "rule-based fallback (no OPENAI_API_KEY in st.secrets)"
+        st.markdown(f"<div class='replay'>🧠 Answered by <b>{html.escape(mode)}</b></div>",
+                    unsafe_allow_html=True)
+        st.markdown(f"<div class='reason'>{html.escape(reply)}</div>", unsafe_allow_html=True)
 
 
 def render_about() -> None:

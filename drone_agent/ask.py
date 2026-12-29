@@ -15,7 +15,10 @@ from drone_agent.events import Event
 
 LLM_URL = "https://api.openai.com/v1/chat/completions"
 LLM_MODEL = "gpt-4o-mini"
-COUNTER_WORDS = ("object", "objects", "what did", "summary", "summarise", "summarize")
+COUNTER_WORDS = ("object", "summary", "summarise", "summarize", "how many")
+SYNONYMS = {"truck": "vehicle", "car": "vehicle", "van": "vehicle", "suv": "vehicle",
+            "lorry": "vehicle", "man": "person", "woman": "person", "people": "person",
+            "human": "person", "driver": "person", "visitor": "person"}
 
 
 def _entities(events: list[Event]) -> dict[str, list[Event]]:
@@ -50,10 +53,11 @@ def _matches(event: Event, word: str) -> bool:
 
 
 def _label_events(question: str, events: list[Event]) -> tuple[str, list[Event]] | None:
-    """Find the object word the question is about ('truck', 'person', ...)."""
+    """Find the object word the question is about ('truck' -> vehicle events)."""
     words = [w for w in question.lower().replace("?", " ").split() if len(w) > 2]
     for word in words:
-        hits = [e for e in events if _matches(e, word)]
+        lookups = {word, SYNONYMS.get(word, word)}
+        hits = [e for e in events if any(_matches(e, lookup) for lookup in lookups)]
         if hits:
             return word, hits
     return None
@@ -67,8 +71,7 @@ def _describe(word: str, hits: list[Event]) -> str:
         detail = observations[0].attributes
         suffix = f" ({', '.join(f'{k} {v}' for k, v in detail.items())})" if detail else ""
         parts.append(f"{entity_id or word} in {observations[0].zone} at {times}{suffix}")
-    verb = "was" if len(hits) == 1 else "were"
-    return f"{len(hits)} {word} observation(s): " + "; ".join(parts) + "." if verb else ""
+    return f"{len(hits)} {word} observation(s): " + "; ".join(parts) + "."
 
 
 def _gap_events(events: list[Event]) -> str:
