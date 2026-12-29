@@ -100,7 +100,8 @@ def main() -> None:
     if "events" not in st.session_state:
         st.session_state.events = []
     controls = st.columns([4, 1, 1])
-    paths = sorted(SCENARIOS_DIR.glob("*.json"))
+    paths = sorted(SCENARIOS_DIR.glob("*.json"),
+                   key=lambda p: (p.stem != "full_day_patrol", p.stem))
     labels = {path.stem.replace("_", " "): path for path in paths}
     chosen = controls[0].selectbox("Scenario", list(labels), key="scenario_pick")
     replay = controls[1].button("Replay", type="primary", width="stretch",

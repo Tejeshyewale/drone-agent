@@ -1,0 +1,84 @@
+{
+  "scenario": "full_day_patrol",
+  "date": "2026-12-29",
+  "expected": {},
+  "frames": [
+    {
+      "frame_id": "s6-f1",
+      "ts": "2026-12-29T09:00:00",
+      "text": "delivery driver arriving at main gate with parcel",
+      "confidence": 0.91,
+      "telemetry": {"drone_id": "drone-1", "zone": "main_gate", "lat": 51.5062, "lon": -0.1284, "alt_m": 45.0}
+    },
+    {
+      "frame_id": "s6-f2",
+      "ts": "2026-12-29T09:15:00",
+      "text": "blue ford f150 entering driveway",
+      "confidence": 0.89,
+      "telemetry": {"drone_id": "drone-1", "zone": "driveway", "lat": 51.5068, "lon": -0.1281, "alt_m": 35.0}
+    },
+    {
+      "frame_id": "s6-f3",
+      "ts": "2026-12-29T11:00:00",
+      "text": "person inspecting garage door",
+      "confidence": 0.86,
+      "telemetry": {"drone_id": "drone-1", "zone": "garage", "lat": 51.5065, "lon": -0.1274, "alt_m": 40.0}
+    },
+    {
+      "frame_id": "s6-f4",
+      "ts": "2026-12-29T14:00:00",
+      "text": "person standing near garage",
+      "confidence": 0.88,
+      "telemetry": {"drone_id": "drone-1", "zone": "garage", "lat": 51.5065, "lon": -0.1273, "alt_m": 41.0}
+    },
+    {
+      "frame_id": "s6-f5",
+      "ts": "2026-12-29T14:03:00",
+      "text": "person walking away from garage",
+      "confidence": 0.84,
+      "telemetry": {"drone_id": "drone-1", "zone": "garage", "lat": 51.5066, "lon": -0.1275, "alt_m": 42.0}
+    },
+    {
+      "frame_id": "s6-f6",
+      "ts": "2026-12-29T16:40:00",
+      "text": "blue ford f150 entering driveway",
+      "confidence": 0.93,
+      "telemetry": {"drone_id": "drone-1", "zone": "driveway", "lat": 51.5069, "lon": -0.128, "alt_m": 36.0}
+    },
+    {
+      "frame_id": "s6-f7",
+      "ts": "2026-12-29T17:30:00",
+      "text": "vehicle parked beside perimeter fence",
+      "confidence": 0.79,
+      "telemetry": {"drone_id": "drone-1", "zone": "perimeter", "lat": 51.5071, "lon": -0.129, "alt_m": 50.0}
+    },
+    {
+      "frame_id": "s6-f8",
+      "ts": "2026-12-29T21:55:00",
+      "text": "person approaching main gate",
+      "confidence": 0.87,
+      "telemetry": {"drone_id": "drone-1", "zone": "main_gate", "lat": 51.5063, "lon": -0.1285, "alt_m": 44.0}
+    },
+    {
+      "frame_id": "s6-f9",
+      "ts": "2026-12-29T23:47:00",
+      "text": "blurry figure near garage",
+      "confidence": 0.3,
+      "telemetry": {"drone_id": "drone-1", "zone": "garage", "lat": 51.5065, "lon": -0.1274, "alt_m": 38.0}
+    },
+    {
+      "frame_id": "s6-f10",
+      "ts": "2026-12-30T00:10:00",
+      "text": "person standing at main gate",
+      "confidence": 0.92,
+      "telemetry": {"drone_id": "drone-1", "zone": "main_gate", "lat": 51.5062, "lon": -0.1284, "alt_m": 43.0}
+    },
+    {
+      "frame_id": "s6-f11",
+      "ts": "2026-12-30T00:30:00",
+      "text": "person walking along perimeter fence",
+      "confidence": 0.88,
+      "telemetry": {"drone_id": "drone-1", "zone": "perimeter", "lat": 51.5072, "lon": -0.1291, "alt_m": 48.0}
+    }
+  ]
+}

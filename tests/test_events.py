@@ -12,8 +12,12 @@ SCENARIOS_DIR = Path(__file__).resolve().parents[1] / "data" / "scenarios"
 SCENARIO_FILES: list[Path] = sorted(SCENARIOS_DIR.glob("*.json"))
 
 
-def test_five_scenarios_exist() -> None:
-    assert len(SCENARIO_FILES) == 5
+def test_five_original_scenarios_plus_full_day_exist() -> None:
+    names = {path.stem for path in SCENARIO_FILES}
+    assert {"person_main_gate_night", "delivery_driver_noon", "truck_enters_twice",
+            "person_gap_three_min", "blurry_night_detection"} <= names
+    assert "full_day_patrol" in names  # new default: 11 frames, 09:00-00:30
+    assert len(SCENARIO_FILES) == 6
 
 
 def test_all_scenarios_parse_with_no_missing_values() -> None:
