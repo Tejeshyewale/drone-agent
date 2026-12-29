@@ -1,0 +1,8 @@
+{
+  "zones": {
+    "main_gate": {"restricted_hours": "22:00-05:00"},
+    "garage": {"restricted_hours": "22:00-05:00"},
+    "driveway": {"restricted_hours": "22:00-05:00"},
+    "perimeter": {"restricted_hours": "22:00-05:00"}
+  }
+}
