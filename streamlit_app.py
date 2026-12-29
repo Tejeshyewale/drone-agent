@@ -16,7 +16,7 @@ from drone_agent.panels import render_search, render_timeline
 from drone_agent.rules import evaluate
 from drone_agent.ui import (DB_PATH, SCENARIOS_DIR, WIDE, inject_css,
                             render_kpis)
-from drone_agent.views import do_replay, render_live
+from drone_agent.views import do_replay, map_html, render_live
 
 
 def ensure_db() -> None:
@@ -112,9 +112,10 @@ def main() -> None:
             del st.session_state["custom_result"]
     kpi_slot = st.empty()
     status_slot = st.empty()
+    map_slot = st.empty()
     if replay:
         try:
-            do_replay(labels[chosen], status_slot, kpi_slot)
+            do_replay(labels[chosen], status_slot, kpi_slot, map_slot)
         except Exception as exc:
             st.error(f"Replay failed: {exc}")
     try:
@@ -123,6 +124,8 @@ def main() -> None:
         st.error(f"The rules could not run: {exc}")
         alerts = []
     render_kpis(kpi_slot, st.session_state.events, alerts)
+    map_slot.markdown(map_html(st.session_state.events, alerts),
+                      unsafe_allow_html=True)
 
     tabs = st.tabs(["Live Monitor", "Timeline", "Frame Search",
                     "Ask the Agent", "About"])

@@ -14,11 +14,19 @@ from drone_agent import store
 from drone_agent.alerts import Alert
 from drone_agent.events import (ZONES, Event, parse_activity, parse_attributes,
                                 parse_label, parse_scenario, parse_zone, validate)
+from drone_agent.mapview import property_svg
 from drone_agent.rules import evaluate
 from drone_agent.ui import DB_PATH, WIDE, alert_card, empty_state, group_frames, render_kpis
 
 
-def do_replay(path: Path, status_slot: Any, kpi_slot: Any) -> None:
+def map_html(events: list[Event], alerts: list[Alert], now: str | None = None) -> str:
+    """Property map markup for the current (or given) replay moment."""
+    moment = now or max((e.ts_start for e in events),
+                        default=datetime.now().isoformat(timespec="seconds"))
+    return f"<div class='map-svg'>{property_svg(events, moment, alerts)}</div>"
+
+
+def do_replay(path: Path, status_slot: Any, kpi_slot: Any, map_slot: Any) -> None:
     """Process the scenario one frame at a time, updating the UI live."""
     frames = group_frames(parse_scenario(path))
     st.session_state.events = []
@@ -35,6 +43,8 @@ def do_replay(path: Path, status_slot: Any, kpi_slot: Any) -> None:
                 f"{head.ts_start[11:16]} &nbsp; zone {html.escape(head.zone)} &nbsp; "
                 f"{len(alerts)} alert(s) so far &nbsp; {fresh} new this frame</div>",
                 unsafe_allow_html=True)
+        map_slot.markdown(map_html(st.session_state.events, alerts, head.ts_start),
+                          unsafe_allow_html=True)
         render_kpis(kpi_slot, st.session_state.events, alerts)
         time.sleep(0.7)
     with status_slot.container():
