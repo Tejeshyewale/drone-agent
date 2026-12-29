@@ -8,6 +8,7 @@ from datetime import time as dtime
 import streamlit as st
 
 from drone_agent import store
+from drone_agent.coverage import day_coverage, human
 from drone_agent.events import ZONES, Event
 from drone_agent.memory import zone_timeline
 from drone_agent.rules import load_zone_hours
@@ -16,11 +17,28 @@ from drone_agent.ui import DB_PATH, WIDE, empty_state
 TOTAL_S = 86400.0
 
 
+def render_coverage(events: list[Event]) -> None:
+    """Observed vs unobserved seconds for each zone on the indexed day."""
+    st.markdown("<div class='section-title'>Coverage - observed vs unobserved</div>",
+                unsafe_allow_html=True)
+    for cov in day_coverage(events):
+        title = cov.zone.replace("_", " ").title()
+        st.markdown(
+            f"<div class='zone-title'>{title}</div>"
+            f"<div class='timeline-bar'>"
+            f"<div class='seg-observed' style='width:{cov.percent}%'></div>"
+            f"<div class='seg-gap' style='width:{100 - cov.percent}%'></div></div>"
+            f"<div class='legend'>observed {human(cov.observed_s)} ({cov.percent}%) "
+            f"&nbsp; unobserved {human(cov.unobserved_s)} &nbsp; {cov.frames} frame(s)</div>",
+            unsafe_allow_html=True)
+
+
 def render_timeline(events: list[Event]) -> None:
     """Per-zone observation bars; unobserved stretches are shaded and flagged."""
     if not events:
         st.markdown(empty_state("Replay a scenario to draw the observation timeline."))
         return
+    render_coverage(events)
     day = min(e.ts_start[:10] for e in events)
     day_start = datetime.fromisoformat(f"{day}T00:00:00")
     day_end = day_start + timedelta(days=1)
