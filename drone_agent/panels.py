@@ -8,9 +8,11 @@ from datetime import time as dtime
 import streamlit as st
 
 from drone_agent import store
+from drone_agent.alerts import Alert
 from drone_agent.coverage import day_coverage, human
 from drone_agent.events import ZONES, Event
 from drone_agent.memory import zone_timeline
+from drone_agent.queue import Task, build_tasks, decide, status
 from drone_agent.rules import load_zone_hours
 from drone_agent.ui import DB_PATH, WIDE, empty_state
 
@@ -84,6 +86,48 @@ def render_timeline(events: list[Event]) -> None:
             st.markdown("<span class='gap-chip'>No frames at all — 100 % unobserved</span>",
                         unsafe_allow_html=True)
         st.caption(f"Restricted hours: {hours.get(zone, 'not configured')}")
+
+
+def _task_card(task: Task, state: str) -> str:
+    esc = html.escape
+    return (
+        f"<div class='alert-card sev-{task.severity}'>"
+        f"<div class='alert-head'><span class='badge {task.severity}'>{task.severity.upper()}</span>"
+        f"<span class='rule'>{esc(task.rule.replace('_', ' '))}</span>"
+        f"<span class='meta'>{task.ts[:16].replace('T', ' ')} · {esc(task.zone)}</span>"
+        f"<span class='badge'>{state.upper()}</span></div>"
+        f"<div class='reason'>{esc(task.reason)}</div>"
+        f"<div class='evidence'>Evidence: {esc(', '.join(task.evidence))}</div>"
+        f"<div class='action'>Action: {esc(task.action)}</div></div>")
+
+
+def render_queue(alerts: list[Alert]) -> None:
+    """Recommended drone tasks by priority; Confirm/Dismiss with a decision log."""
+    if "decisions" not in st.session_state:
+        st.session_state.decisions = []
+    log = st.session_state.decisions
+    tasks = build_tasks(alerts)
+    if not tasks:
+        st.markdown(empty_state("No tasks - the rules have not asked for any drone action."))
+    for task in tasks:
+        state = status(task.id, log)
+        card, confirm, dismiss = st.columns([7, 1, 1])
+        card.markdown(_task_card(task, state), unsafe_allow_html=True)
+        now = datetime.now().isoformat(timespec="seconds")
+        if confirm.button("Confirm", key=f"confirm::{task.id}", width="stretch",
+                          disabled=state != "pending"):
+            st.session_state.decisions = decide(log, task, "confirmed", now)
+        if dismiss.button("Dismiss", key=f"dismiss::{task.id}", width="stretch",
+                          disabled=state != "pending"):
+            st.session_state.decisions = decide(log, task, "dismissed", now)
+    st.markdown("<div class='section-title'>Decision log</div>", unsafe_allow_html=True)
+    if not log:
+        st.caption("No decisions yet - confirm or dismiss a task above.")
+    else:
+        rows = [{"time": entry.at[11:19], "task": entry.summary, "decision": entry.decision}
+                for entry in log]
+        st.dataframe(rows, width="stretch", hide_index=True)
+        st.caption(f"{len(rows)} decision(s) recorded; the incident report includes them.")
 
 
 def render_search() -> None:

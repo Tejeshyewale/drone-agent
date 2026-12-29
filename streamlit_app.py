@@ -12,7 +12,7 @@ import streamlit as st
 from drone_agent import ask, store
 from drone_agent.events import Event, parse_scenario
 from drone_agent.memory import build_memory
-from drone_agent.panels import render_search, render_timeline
+from drone_agent.panels import render_queue, render_search, render_timeline
 from drone_agent.rules import evaluate
 from drone_agent.ui import (DB_PATH, SCENARIOS_DIR, WIDE, inject_css,
                             render_kpis)
@@ -108,8 +108,12 @@ def main() -> None:
                                 key="replay_btn")
     if controls[2].button("Reset", width="stretch", key="reset_btn"):
         st.session_state.events = []
+        st.session_state.decisions = []
         if "custom_result" in st.session_state:
             del st.session_state["custom_result"]
+    if st.session_state.get("last_scenario") not in (None, chosen):
+        st.session_state.decisions = []  # decisions belong to one scenario
+    st.session_state.last_scenario = chosen
     kpi_slot = st.empty()
     status_slot = st.empty()
     map_slot = st.empty()
@@ -127,17 +131,19 @@ def main() -> None:
     map_slot.markdown(map_html(st.session_state.events, alerts),
                       unsafe_allow_html=True)
 
-    tabs = st.tabs(["Live Monitor", "Timeline", "Frame Search",
+    tabs = st.tabs(["Live Monitor", "Timeline", "Action Queue", "Frame Search",
                     "Ask the Agent", "About"])
     with tabs[0]:
         render_live(st.session_state.events, alerts)
     with tabs[1]:
         render_timeline(st.session_state.events)
     with tabs[2]:
-        render_search()
+        render_queue(alerts)
     with tabs[3]:
-        render_ask()
+        render_search()
     with tabs[4]:
+        render_ask()
+    with tabs[5]:
         render_about()
 
 
