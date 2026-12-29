@@ -60,8 +60,8 @@ def render_timeline(events: list[Event]) -> None:
                 seconds = int((datetime.fromisoformat(end)
                                - datetime.fromisoformat(start)).total_seconds())
                 st.markdown(
-                    f"<span class='gap-chip'>⚠ {start[11:16]} → {end[11:16]} · {seconds} s "
-                    f"unobserved — re-check, never assume presence</span>", unsafe_allow_html=True)
+                    f"<span class='gap-chip'>{start[11:16]} to {end[11:16]} &nbsp; {seconds} s "
+                    f"unobserved - re-check, never assume presence</span>", unsafe_allow_html=True)
         if not zone_events:
             st.markdown("<span class='gap-chip'>No frames at all — 100 % unobserved</span>",
                         unsafe_allow_html=True)

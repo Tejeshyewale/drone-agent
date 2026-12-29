@@ -17,17 +17,25 @@ WIDE = ("1900-01-01T00:00:00", "2999-12-31T23:59:59")
 
 CSS = """
 .stApp { background-color: #0b0f14; }
+.block-container { padding-top: 1.1rem; padding-bottom: 1.2rem; }
 [data-testid="stHeader"] { background: transparent; }
 [data-testid="stSidebar"] { background: #0f141b; }
 h1, h2, h3, h4 { color: #e6edf3 !important; font-family: "Segoe UI", system-ui, sans-serif; }
+.hero { margin-bottom: 0.4rem; }
+.hero h1 { margin-bottom: 0; }
 .hero p { color: #8b98a9; margin-top: 0; }
+[data-testid="stTextInput"] input, [data-testid="stTimeInput"] input,
+[data-testid="stTextArea"] textarea, [data-baseweb="select"] > div {
+  background-color: #141b25; color: #e6edf3; border-color: #2a3442; }
+[data-testid="stWidgetLabel"] p, label { color: #c9d4e0 !important; }
+[data-testid="stExpander"] summary { color: #c9d4e0; }
 .kpi-card { background: linear-gradient(160deg, #141b25, #0f151d); border: 1px solid #222c3a;
-  border-radius: 14px; padding: 14px 18px; margin-bottom: 10px; }
-.kpi-value { font-size: 32px; font-weight: 700; color: #e6edf3; line-height: 1.1; }
+  border-radius: 14px; padding: 12px 16px; margin-bottom: 10px; }
+.kpi-value { font-size: 30px; font-weight: 700; color: #e6edf3; line-height: 1.1; }
 .kpi-label { font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: #7d8b9c;
   margin-top: 4px; }
 .alert-card { background: #111823; border: 1px solid #1e2733; border-left: 5px solid #26a69a;
-  border-radius: 12px; padding: 12px 16px; margin: 10px 0; }
+  border-radius: 12px; padding: 12px 16px; margin: 8px 0 4px; }
 .alert-card.sev-critical { border-left-color: #ff4d4f; background: #191216; }
 .alert-card.sev-warning { border-left-color: #faad14; background: #191610; }
 .alert-card.sev-review { border-left-color: #4096ff; background: #10161f; }
@@ -42,13 +50,13 @@ h1, h2, h3, h4 { color: #e6edf3 !important; font-family: "Segoe UI", system-ui, 
 .reason { color: #d7e0ea; font-size: 14px; margin: 4px 0; }
 .action { color: #8ee6b8; font-size: 13px; margin-top: 6px; }
 .evidence { color: #93a4b8; font-size: 12px; margin-top: 4px; }
-.empty { border: 1px dashed #2a3442; border-radius: 12px; padding: 34px 20px; text-align: center;
-  color: #7d8b9c; background: #0e131a; margin: 12px 0; }
+.empty { border: 1px dashed #2a3442; border-radius: 12px; padding: 26px 20px; text-align: center;
+  color: #7d8b9c; background: #0e131a; margin: 8px 0; }
 .replay { background: #101826; border: 1px solid #1f2b3d; border-radius: 10px; padding: 10px 14px;
   color: #c9d4e0; font-size: 14px; margin-bottom: 8px; }
 .section-title { color: #8b98a9; font-size: 12px; letter-spacing: 2px; text-transform: uppercase;
-  margin: 18px 0 4px; }
-.zone-title { color: #e6edf3; font-weight: 600; margin-top: 20px; }
+  margin: 14px 0 4px; }
+.zone-title { color: #e6edf3; font-weight: 600; margin-top: 16px; }
 .timeline-bar { display: flex; height: 26px; border-radius: 8px; overflow: hidden;
   border: 1px solid #222c3a; }
 .seg-observed { background: #158f83; }
@@ -60,6 +68,9 @@ h1, h2, h3, h4 { color: #e6edf3 !important; font-family: "Segoe UI", system-ui, 
 .gap-chip { display: inline-block; background: #1a1218; border: 1px solid #3a2030; color: #e79aa8;
   border-radius: 999px; font-size: 12px; padding: 3px 10px; margin: 4px 6px 0 0; }
 .legend { color: #7d8b9c; font-size: 12px; margin-top: 6px; }
+.map-svg { background: #0e131a; border: 1px solid #222c3a; border-radius: 14px; padding: 8px; }
+table.detail th, table.detail td { color: #d7e0ea; padding: 4px 10px; border-bottom: 1px solid #1e2733; }
+table.detail th { color: #7d8b9c; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; }
 """
 
 
@@ -84,7 +95,7 @@ def alert_card(alert: Alert) -> str:
         f"<span class='meta'>{when} · {esc(alert.zone)}</span></div>"
         f"<div class='reason'>{esc(alert.reason)}</div>"
         f"<div class='evidence'>Evidence: {evidence} · Gaps: {gaps}</div>"
-        f"<div class='action'>▶ {esc(alert.action)}</div></div>"
+        f"<div class='action'>Action: {esc(alert.action)}</div></div>"
     )
 
 

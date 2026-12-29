@@ -1,0 +1,11 @@
+# Dark security-operations theme for the Drone Security Analyst console.
+[theme]
+base = "dark"
+primaryColor = "#26a69a"
+backgroundColor = "#0b0f14"
+secondaryBackgroundColor = "#141b25"
+textColor = "#e6edf3"
+font = "sans serif"
+
+[client]
+toolbarMode = "minimal"

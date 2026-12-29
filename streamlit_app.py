@@ -57,7 +57,7 @@ def render_ask() -> None:
             mode = f"rule-based fallback (LLM failed: {exc})"
         if not key:
             mode = "rule-based fallback (no OPENAI_API_KEY in st.secrets)"
-        st.markdown(f"<div class='replay'>🧠 Answered by <b>{html.escape(mode)}</b></div>",
+        st.markdown(f"<div class='replay'>Answered by <b>{html.escape(mode)}</b></div>",
                     unsafe_allow_html=True)
         st.markdown(f"<div class='reason'>{html.escape(reply)}</div>", unsafe_allow_html=True)
 
@@ -85,10 +85,10 @@ re-check); low confidence (<0.50 → human review, no auto-alert).
 
 
 def main() -> None:
-    st.set_page_config(page_title="Drone Security Analyst", page_icon="🛰️", layout="wide")
+    st.set_page_config(page_title="Drone Security Analyst", layout="wide")
     inject_css()
     st.markdown(
-        "<div class='hero'><h1>🛰️ Drone Security Analyst</h1>"
+        "<div class='hero'><h1>Drone Security Analyst</h1>"
         "<p>Rule-based monitoring that reports gaps in observation, not guesses.</p></div>",
         unsafe_allow_html=True)
     try:
@@ -99,17 +99,17 @@ def main() -> None:
 
     if "events" not in st.session_state:
         st.session_state.events = []
-    kpi_slot = st.empty()
     controls = st.columns([4, 1, 1])
     paths = sorted(SCENARIOS_DIR.glob("*.json"))
     labels = {path.stem.replace("_", " "): path for path in paths}
     chosen = controls[0].selectbox("Scenario", list(labels), key="scenario_pick")
-    replay = controls[1].button("▶ Replay", type="primary", width="stretch",
+    replay = controls[1].button("Replay", type="primary", width="stretch",
                                 key="replay_btn")
     if controls[2].button("Reset", width="stretch", key="reset_btn"):
         st.session_state.events = []
         if "custom_result" in st.session_state:
             del st.session_state["custom_result"]
+    kpi_slot = st.empty()
     status_slot = st.empty()
     if replay:
         try:
@@ -123,8 +123,8 @@ def main() -> None:
         alerts = []
     render_kpis(kpi_slot, st.session_state.events, alerts)
 
-    tabs = st.tabs(["🎯 Live Monitor", "🕒 Timeline", "🔎 Frame Search",
-                    "🧠 Ask the Agent", "ℹ️ About"])
+    tabs = st.tabs(["Live Monitor", "Timeline", "Frame Search",
+                    "Ask the Agent", "About"])
     with tabs[0]:
         render_live(st.session_state.events, alerts)
     with tabs[1]:

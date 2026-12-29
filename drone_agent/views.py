@@ -27,15 +27,14 @@ def do_replay(path: Path, status_slot: Any, kpi_slot: Any) -> None:
         st.session_state.events = [*st.session_state.events, *frame]
         alerts = evaluate(st.session_state.events)
         current = {event.frame_id for event in frame}
-        fresh = [a for a in alerts if current & set(a.evidence)]
+        fresh = sum(1 for a in alerts if current & set(a.evidence))
         head = frame[0]
         with status_slot.container():
             st.markdown(
-                f"<div class='replay'>▶ Frame {number}/{total} · <b>{html.escape(head.frame_id)}</b> · "
-                f"{head.ts_start[11:16]} · zone <b>{html.escape(head.zone)}</b> · "
-                f"{len(alerts)} alert(s) so far</div>", unsafe_allow_html=True)
-            for alert in fresh[:3]:
-                st.markdown(alert_card(alert), unsafe_allow_html=True)
+                f"<div class='replay'>Frame {number}/{total} &nbsp; {html.escape(head.frame_id)} &nbsp; "
+                f"{head.ts_start[11:16]} &nbsp; zone {html.escape(head.zone)} &nbsp; "
+                f"{len(alerts)} alert(s) so far &nbsp; {fresh} new this frame</div>",
+                unsafe_allow_html=True)
         render_kpis(kpi_slot, st.session_state.events, alerts)
         time.sleep(0.7)
     with status_slot.container():
