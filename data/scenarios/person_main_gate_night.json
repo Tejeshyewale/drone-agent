@@ -1,0 +1,14 @@
+{
+  "scenario": "person_main_gate_night",
+  "date": "2026-12-29",
+  "expected": {},
+  "frames": [
+    {
+      "frame_id": "s1-f1",
+      "ts": "2026-12-29T00:01:00",
+      "text": "person standing at main_gate",
+      "confidence": 0.91,
+      "telemetry": {"drone_id": "drone-1", "lat": 51.5074, "lon": -0.1278, "alt_m": 38.0}
+    }
+  ]
+}

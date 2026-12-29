@@ -1,0 +1,21 @@
+{
+  "scenario": "person_gap_three_min",
+  "date": "2026-12-29",
+  "expected": {},
+  "frames": [
+    {
+      "frame_id": "s4-f1",
+      "ts": "2026-12-29T14:00:00",
+      "text": "person at garage",
+      "confidence": 0.84,
+      "telemetry": {"drone_id": "drone-1", "lat": 51.5065, "lon": -0.1274, "alt_m": 40.0}
+    },
+    {
+      "frame_id": "s4-f2",
+      "ts": "2026-12-29T14:03:00",
+      "text": "person at garage",
+      "confidence": 0.86,
+      "telemetry": {"drone_id": "drone-1", "lat": 51.5066, "lon": -0.1275, "alt_m": 42.0}
+    }
+  ]
+}
