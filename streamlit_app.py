@@ -14,6 +14,7 @@ from drone_agent.events import Event, parse_scenario
 from drone_agent.memory import build_memory
 from drone_agent.compare import render_comparison
 from drone_agent.panels import render_queue, render_search, render_timeline
+from drone_agent.report import incident_report, report_filename
 from drone_agent.rules import evaluate
 from drone_agent.ui import (DB_PATH, SCENARIOS_DIR, WIDE, inject_css,
                             render_kpis)
@@ -112,7 +113,7 @@ def main() -> None:
 
     if "events" not in st.session_state:
         st.session_state.events = []
-    controls = st.columns([4, 1, 1])
+    controls = st.columns([4, 1, 1, 1.6])
     paths = sorted(SCENARIOS_DIR.glob("*.json"),
                    key=lambda p: (p.stem != "full_day_patrol", p.stem))
     labels = {path.stem.replace("_", " "): path for path in paths}
@@ -143,6 +144,14 @@ def main() -> None:
     render_kpis(kpi_slot, st.session_state.events, alerts)
     map_slot.markdown(map_html(st.session_state.events, alerts),
                       unsafe_allow_html=True)
+    with controls[3]:
+        day = min((e.ts_start[:10] for e in st.session_state.events), default="")
+        st.download_button(
+            "Download report", width="stretch", key="report_btn",
+            data=incident_report(st.session_state.events, alerts,
+                                 st.session_state.get("decisions", [])),
+            file_name=report_filename(day), mime="text/markdown",
+            disabled=not st.session_state.events)
 
     tabs = st.tabs(["Live Monitor", "Timeline", "Action Queue", "Frame Search",
                     "Memory vs Single-frame", "Ask the Agent", "About"])
