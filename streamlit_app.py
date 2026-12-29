@@ -10,9 +10,10 @@ from pathlib import Path
 import streamlit as st
 
 from drone_agent import ask, store
+from drone_agent.about import render_about
+from drone_agent.compare import render_comparison
 from drone_agent.events import Event, parse_scenario
 from drone_agent.memory import build_memory
-from drone_agent.compare import render_comparison
 from drone_agent.panels import render_queue, render_search, render_timeline
 from drone_agent.report import incident_report, report_filename
 from drone_agent.rules import evaluate
@@ -74,28 +75,6 @@ def render_ask() -> None:
             f"<div class='replay'>Asked: {html.escape(asked)}<br>"
             f"Answered by <b>{html.escape(mode)}</b></div>", unsafe_allow_html=True)
         st.markdown(f"<div class='reason'>{html.escape(reply)}</div>", unsafe_allow_html=True)
-
-
-def render_about() -> None:
-    st.markdown(
-        """
-**Mission** — a drone security analyst that turns frame + telemetry into a SQLite event
-index, tracks what the drone observed across frames, and raises rule-based alerts.
-
-**The differentiator** — the agent tracks what the drone did **NOT** observe. It never
-claims continuous loitering across an unobserved gap; it recommends a re-check instead.
-
-**How it works** — frame + telemetry → structured event → SQLite index → cross-frame
-memory → rule-based alerts → this dashboard. LLM and vision come last.
-
-**Rules** — night intrusion (person in a restricted zone 22:00–05:00 → immediate);
-restricted zone (2 consecutive observations in allowed hours); loiter (≥120 s, gaps ≤30 s,
-otherwise re-check); vehicle visits (log only); observation loss (>120 s unobserved →
-re-check); low confidence (<0.50 → human review, no auto-alert).
-
-**Stack** — Python, SQLite, Streamlit, pytest. No LangChain, no vector DB, no model training.
-"""
-    )
 
 
 def main() -> None:
