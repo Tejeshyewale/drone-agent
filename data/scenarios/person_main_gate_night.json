@@ -8,7 +8,7 @@
       "ts": "2026-12-29T00:01:00",
       "text": "person standing at main_gate",
       "confidence": 0.91,
-      "telemetry": {"drone_id": "drone-1", "lat": 51.5074, "lon": -0.1278, "alt_m": 38.0}
+      "telemetry": {"drone_id": "drone-1", "zone": "main_gate", "lat": 51.5074, "lon": -0.1278, "alt_m": 38.0}
     }
   ]
 }

@@ -8,7 +8,7 @@
       "ts": "2026-12-29T12:30:00",
       "text": "delivery driver at main_gate",
       "confidence": 0.87,
-      "telemetry": {"drone_id": "drone-1", "lat": 51.5071, "lon": -0.1276, "alt_m": 41.0}
+      "telemetry": {"drone_id": "drone-1", "zone": "main_gate", "lat": 51.5071, "lon": -0.1276, "alt_m": 41.0}
     }
   ]
 }

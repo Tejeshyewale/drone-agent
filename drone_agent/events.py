@@ -32,6 +32,7 @@ ACTIVITY_PATTERNS: tuple[tuple[str, str], ...] = (
     (r"\bdriv(e|es|ing)\b", "driving"),
     (r"\bloiter", "loitering"),
 )
+OBJECT_RE: re.Pattern[str] = re.compile("|".join(rf"\b{word}\b" for word in PERSON_WORDS + VEHICLE_WORDS))
 
 
 @dataclass
@@ -130,8 +131,31 @@ def parse_attributes(text: str) -> dict[str, str]:
     return attrs
 
 
-def _frame_to_event(frame: dict[str, Any], zone: str, gap_before_s: int) -> Event:
+def frame_zone(frame: dict[str, Any], text: str) -> str:
+    """Zone from the telemetry location; frame text is only a fallback."""
+    zone = str(frame.get("telemetry", {}).get("zone", "")).strip().lower()
+    return zone or parse_zone(text)
+
+
+def frame_texts(frame: dict[str, Any]) -> list[str]:
+    """One entry per object keyword in the frame; words between two objects
+    belong to the next one, trailing words to the last."""
     text = str(frame["text"]).strip()
+    spans: list[tuple[int, int, str]] = []
+    for match in OBJECT_RE.finditer(text.lower()):
+        start, end, word = match.start(), match.end(), match.group()
+        if spans and not re.search(r"\w", text[spans[-1][1]:start]) and (
+                word in MAKES + MODELS or spans[-1][2] in MAKES + MODELS):
+            spans[-1] = (spans[-1][0], end, word)
+        else:
+            spans.append((start, end, word))
+    spans = spans or [(0, len(text), "")]
+    cuts = [0] + [end for _, end, _ in spans[:-1]]
+    segments = [text[a:b].strip() for a, b in zip(cuts, cuts[1:] + [len(text)])]
+    return [segment for segment in segments if segment]
+
+
+def _frame_to_event(frame: dict[str, Any], text: str, zone: str, gap_before_s: int) -> Event:
     telemetry = frame["telemetry"]
     ts = str(frame["ts"])
     return validate(
@@ -158,16 +182,18 @@ def _frame_to_event(frame: dict[str, Any], zone: str, gap_before_s: int) -> Even
 
 
 def parse_scenario(path: str | Path) -> list[Event]:
-    """Parse one JSON scenario into validated events; gap = time since the
-    previous frame of the same zone, even if telemetry continued."""
+    """Parse one JSON scenario into validated events: one event per object in a
+    frame, zone from telemetry (text is only a fallback), gap = seconds since
+    the previous frame of the same zone, even if telemetry continued."""
     data = json.loads(Path(path).read_text(encoding="utf-8"))
     frames = sorted(data["frames"], key=lambda f: str(f["ts"]))
     last_seen: dict[str, datetime] = {}
     events: list[Event] = []
     for frame in frames:
-        zone = parse_zone(str(frame["text"]))
+        zone = frame_zone(frame, str(frame["text"]))
         ts = datetime.fromisoformat(str(frame["ts"]))
         gap = 0 if zone not in last_seen else int((ts - last_seen[zone]).total_seconds())
-        events.append(_frame_to_event(frame, zone, gap))
+        for text in frame_texts(frame):
+            events.append(_frame_to_event(frame, text, zone, gap))
         last_seen[zone] = ts
     return events

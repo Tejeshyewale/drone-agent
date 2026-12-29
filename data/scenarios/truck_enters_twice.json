@@ -8,14 +8,14 @@
       "ts": "2026-12-29T09:15:00",
       "text": "blue ford f150 entering driveway",
       "confidence": 0.89,
-      "telemetry": {"drone_id": "drone-1", "lat": 51.5068, "lon": -0.1281, "alt_m": 35.0}
+      "telemetry": {"drone_id": "drone-1", "zone": "driveway", "lat": 51.5068, "lon": -0.1281, "alt_m": 35.0}
     },
     {
       "frame_id": "s3-f2",
       "ts": "2026-12-29T16:40:00",
       "text": "blue ford f150 entering driveway",
       "confidence": 0.93,
-      "telemetry": {"drone_id": "drone-1", "lat": 51.5069, "lon": -0.128, "alt_m": 36.0}
+      "telemetry": {"drone_id": "drone-1", "zone": "driveway", "lat": 51.5069, "lon": -0.128, "alt_m": 36.0}
     }
   ]
 }

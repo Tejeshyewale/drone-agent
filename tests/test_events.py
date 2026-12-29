@@ -2,6 +2,7 @@
 import json
 from dataclasses import replace
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -83,3 +84,102 @@ def test_validate_rejects_unknown_zone() -> None:
     events = parse_scenario(SCENARIOS_DIR / "person_main_gate_night.json")
     with pytest.raises(ValueError):
         validate(replace(events[0], zone="shed"))
+
+
+def _write_scenario(tmp_path: Path, name: str, frames: list[dict[str, Any]]) -> Path:
+    data = {"scenario": name, "date": "2026-12-29", "expected": {}, "frames": frames}
+    path = tmp_path / f"{name}.json"
+    path.write_text(json.dumps(data), encoding="utf-8")
+    return path
+
+
+def test_frame_with_several_objects_yields_one_event_each(tmp_path: Path) -> None:
+    path = _write_scenario(
+        tmp_path,
+        "two_objects",
+        [{
+            "frame_id": "m-f1",
+            "ts": "2026-12-29T10:00:00",
+            "text": "person at garage; blue ford f150 entering driveway",
+            "confidence": 0.88,
+            "telemetry": {"drone_id": "drone-1", "lat": 51.5065, "lon": -0.1274, "alt_m": 30.0},
+        }],
+    )
+    events = parse_scenario(path)
+    assert len(events) == 2
+    person, vehicle = events
+    assert person.frame_id == vehicle.frame_id == "m-f1"
+    assert person.label == "person"
+    assert person.attributes == {}
+    assert vehicle.label == "vehicle"
+    assert vehicle.attributes == {"colour": "blue", "model": "ford f150"}
+
+
+def test_zone_comes_from_telemetry_text_is_fallback(tmp_path: Path) -> None:
+    telemetry: dict[str, Any] = {"drone_id": "drone-1", "lat": 51.5065, "lon": -0.1274, "alt_m": 30.0}
+    with_zone = _write_scenario(
+        tmp_path,
+        "telemetry_zone",
+        [{
+            "frame_id": "z-f1",
+            "ts": "2026-12-29T10:00:00",
+            "text": "person standing at main_gate",
+            "confidence": 0.9,
+            "telemetry": {**telemetry, "zone": "garage"},
+        }],
+    )
+    assert parse_scenario(with_zone)[0].zone == "garage"  # telemetry wins over text
+
+    text_zone = _write_scenario(
+        tmp_path,
+        "text_zone",
+        [{
+            "frame_id": "z-f2",
+            "ts": "2026-12-29T10:05:00",
+            "text": "person at driveway",
+            "confidence": 0.9,
+            "telemetry": telemetry,
+        }],
+    )
+    assert parse_scenario(text_zone)[0].zone == "driveway"  # fallback to text
+
+
+def test_object_keywords_split_not_punctuation(tmp_path: Path) -> None:
+    path = _write_scenario(
+        tmp_path,
+        "keyword_split",
+        [{
+            "frame_id": "k-f1",
+            "ts": "2026-12-29T10:10:00",
+            "text": "person near blue truck",
+            "confidence": 0.9,
+            "telemetry": {"drone_id": "drone-1", "zone": "driveway",
+                          "lat": 51.5065, "lon": -0.1274, "alt_m": 30.0},
+        }],
+    )
+    events = parse_scenario(path)
+    assert len(events) == 2
+    person, truck = events
+    assert person.label == "person"
+    assert person.attributes == {}
+    assert truck.label == "vehicle"
+    assert truck.attributes == {"colour": "blue"}  # blue belongs to the truck only
+
+
+def test_comma_inside_one_object_stays_one_event(tmp_path: Path) -> None:
+    path = _write_scenario(
+        tmp_path,
+        "comma_object",
+        [{
+            "frame_id": "k-f2",
+            "ts": "2026-12-29T10:15:00",
+            "text": "blue Ford F150, parked at garage",
+            "confidence": 0.88,
+            "telemetry": {"drone_id": "drone-1", "zone": "garage",
+                          "lat": 51.5065, "lon": -0.1274, "alt_m": 30.0},
+        }],
+    )
+    events = parse_scenario(path)
+    assert len(events) == 1  # the comma does not split the truck from its attributes
+    assert events[0].label == "vehicle"
+    assert events[0].attributes == {"colour": "blue", "model": "ford f150"}
