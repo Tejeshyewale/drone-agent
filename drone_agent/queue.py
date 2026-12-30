@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from drone_agent.alerts import SEVERITY_ORDER, Alert
+from drone_agent.alerts import SEVERITY_ORDER, Alert, rule_title
 
 # Only actionable severities become tasks; info logs are records, not orders.
 TASK_SEVERITIES = ("critical", "warning", "review")
@@ -54,7 +54,8 @@ def decide(log: list[Decision], task: Task, decision: str, now: str) -> list[Dec
     """Record the operator's decision; the first decision for a task wins."""
     if any(entry.task_id == task.id for entry in log):
         return log
-    summary = f"{task.severity} {task.rule.replace('_', ' ')} at {task.zone} {task.ts[11:16]}"
+    summary = (f"{task.severity} {rule_title(task.rule, task.action)} "
+               f"at {task.zone} {task.ts[11:16]}")
     return [*log, Decision(task.id, decision, now, summary)]
 
 

@@ -7,7 +7,7 @@ from typing import Any
 
 import streamlit as st
 
-from drone_agent.alerts import Alert, is_alert
+from drone_agent.alerts import Alert, alert_title, is_alert
 from drone_agent.events import Event
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -91,7 +91,7 @@ def alert_card(alert: Alert) -> str:
     return (
         f"<div class='alert-card sev-{alert.severity}'>"
         f"<div class='alert-head'><span class='badge {alert.severity}'>{alert.severity.upper()}</span>"
-        f"<span class='rule'>{esc(alert.rule.replace('_', ' '))}</span>"
+        f"<span class='rule'>{esc(alert_title(alert))}</span>"
         f"<span class='meta'>{when} · {esc(alert.zone)}</span></div>"
         f"<div class='reason'>{esc(alert.reason)}</div>"
         f"<div class='evidence'>Evidence: {evidence} · Gaps: {gaps}</div>"

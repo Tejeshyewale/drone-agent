@@ -29,6 +29,17 @@ def is_alert(alert: Alert) -> bool:
     return alert.severity in ALERT_SEVERITIES
 
 
+def rule_title(rule: str, action: str) -> str:
+    """Display title: an unobserved-gap loiter is a re-check, never a loiter."""
+    if rule == "loiter" and action.startswith("Re-check"):
+        return "re-check required"
+    return rule.replace("_", " ")
+
+
+def alert_title(alert: Alert) -> str:
+    return rule_title(alert.rule, alert.action)
+
+
 def load_zone_hours(path: Path | None = None) -> dict[str, str]:
     """Zone -> restricted-hours window, from config/zones.json."""
     data = json.loads((path or DEFAULT_CONFIG).read_text(encoding="utf-8"))

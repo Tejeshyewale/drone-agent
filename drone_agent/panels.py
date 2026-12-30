@@ -8,7 +8,7 @@ from datetime import time as dtime
 import streamlit as st
 
 from drone_agent import store
-from drone_agent.alerts import Alert
+from drone_agent.alerts import Alert, rule_title
 from drone_agent.coverage import day_coverage, human
 from drone_agent.events import ZONES, Event
 from drone_agent.memory import CONTINUITY_S
@@ -113,7 +113,7 @@ def _task_card(task: Task, state: str) -> str:
     return (
         f"<div class='alert-card sev-{task.severity}'>"
         f"<div class='alert-head'><span class='badge {task.severity}'>{task.severity.upper()}</span>"
-        f"<span class='rule'>{esc(task.rule.replace('_', ' '))}</span>"
+        f"<span class='rule'>{esc(rule_title(task.rule, task.action))}</span>"
         f"<span class='meta'>{task.ts[:16].replace('T', ' ')} · {esc(task.zone)}</span>"
         f"<span class='badge'>{state.upper()}</span></div>"
         f"<div class='reason'>{esc(task.reason)}</div>"
