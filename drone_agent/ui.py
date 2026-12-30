@@ -22,9 +22,13 @@ CSS = """
 [data-testid="stHeader"] { background: transparent; }
 [data-testid="stSidebar"] { background: #0f141b; }
 h1, h2, h3, h4 { color: #e6edf3 !important; font-family: "Segoe UI", system-ui, sans-serif; }
-.hero { margin-bottom: 0.4rem; }
-.hero h1 { margin-bottom: 0; }
-.hero p { color: #8b98a9; margin-top: 0; }
+.hero { margin-bottom: 0.3rem; }
+.hero h1 { margin-bottom: 0; font-size: 26px; line-height: 1.2; }
+.hero p { color: #8b98a9; margin-top: 0; font-size: 13px; }
+[data-testid="stTabs"] [role="tab"] { font-size: 13px; padding: 6px 14px; color: #8b98a9; }
+[data-testid="stTabs"] [role="tab"][aria-selected="true"] {
+  color: #8ee6b8; font-weight: 600;
+  border-bottom: 2px solid #26a69a; background: #101826; }
 [data-testid="stTextInput"] input, [data-testid="stTimeInput"] input,
 [data-testid="stTextArea"] textarea, [data-baseweb="select"] > div {
   background-color: #141b25; color: #e6edf3; border-color: #2a3442; }

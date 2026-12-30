@@ -50,7 +50,8 @@ def do_replay(path: Path, status_slot: Any, kpi_slot: Any, map_slot: Any) -> Non
         render_kpis(kpi_slot, st.session_state.events, alerts)
         time.sleep(0.7)
     with status_slot.container():
-        st.success(f"Replay complete — {total} frames, {len(st.session_state.events)} objects indexed.")
+        st.caption(f"Replay complete - {total} frames, "
+                   f"{len(st.session_state.events)} objects indexed.")
 
 
 def analyze_custom(text: str, moment: dtime, confidence: float,
