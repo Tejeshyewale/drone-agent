@@ -61,9 +61,9 @@ h1, h2, h3, h4 { color: #e6edf3 !important; font-family: "Segoe UI", system-ui, 
   border: 1px solid #222c3a; }
 .seg-observed { background: #158f83; }
 .seg-gap { background: repeating-linear-gradient(45deg, #3a2030 0 7px, #241420 7px 14px); }
-.dots { position: relative; height: 14px; }
-.dot { position: absolute; width: 8px; height: 8px; border-radius: 50%; background: #e6edf3;
-  border: 2px solid #0b0f14; transform: translateX(-50%); top: 3px; }
+.dots { position: relative; height: 16px; }
+.dot { position: absolute; width: 11px; height: 11px; border-radius: 50%; background: #8ee6b8;
+  border: 2px solid #0b0f14; box-shadow: 0 0 0 1px #26a69a; transform: translateX(-50%); top: 2px; }
 .ticks { display: flex; justify-content: space-between; color: #66748a; font-size: 11px; }
 .gap-chip { display: inline-block; background: #1a1218; border: 1px solid #3a2030; color: #e79aa8;
   border-radius: 999px; font-size: 12px; padding: 3px 10px; margin: 4px 6px 0 0; }

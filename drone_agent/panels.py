@@ -11,12 +11,10 @@ from drone_agent import store
 from drone_agent.alerts import Alert
 from drone_agent.coverage import day_coverage, human
 from drone_agent.events import ZONES, Event
-from drone_agent.memory import zone_timeline
+from drone_agent.memory import CONTINUITY_S
 from drone_agent.queue import Task, build_tasks, decide, status
 from drone_agent.rules import load_zone_hours
 from drone_agent.ui import DB_PATH, WIDE, empty_state
-
-TOTAL_S = 86400.0
 
 
 def render_coverage(events: list[Event]) -> None:
@@ -35,56 +33,78 @@ def render_coverage(events: list[Event]) -> None:
             unsafe_allow_html=True)
 
 
+def _row_segments(zone_events: list[Event], first: datetime,
+                  last: datetime) -> list[tuple[datetime, datetime, str]]:
+    """Observed windows (frame + 30 s continuity) between first and last frame;
+    everything else in that range is unobserved and gets shaded."""
+    windows: list[tuple[datetime, datetime]] = []
+    for event in zone_events:
+        start = datetime.fromisoformat(event.ts_start)
+        windows.append((start, min(start + timedelta(seconds=CONTINUITY_S), last)))
+    segments: list[tuple[datetime, datetime, str]] = []
+    cursor = first
+    for start, end in sorted(windows):
+        if start > cursor:
+            segments.append((cursor, start, "gap"))
+        if end > cursor:
+            segments.append((max(start, cursor), end, "observed"))
+            cursor = end
+    if cursor < last:
+        segments.append((cursor, last, "gap"))
+    return segments
+
+
 def render_timeline(events: list[Event]) -> None:
-    """Per-zone observation bars; unobserved stretches are shaded and flagged."""
+    """One row per zone, first to last frame: clear markers for observed
+    frames, shading for every stretch the drone did not observe."""
     if not events:
         st.markdown(empty_state("Replay a scenario to draw the observation timeline."))
         return
     render_coverage(events)
-    day = min(e.ts_start[:10] for e in events)
-    day_start = datetime.fromisoformat(f"{day}T00:00:00")
-    day_end = day_start + timedelta(days=1)
+    stamps = sorted(datetime.fromisoformat(e.ts_start) for e in events)
+    first, last = stamps[0], stamps[-1]
+    span = max((last - first).total_seconds(), 1.0)
     hours = load_zone_hours()
-    st.markdown("<div class='legend'>▮ observed frames &nbsp; ▨ unobserved (re-check, never assume "
-                "continuous presence)</div>", unsafe_allow_html=True)
+    st.markdown("<div class='section-title'>Observation timeline - first to last frame</div>",
+                unsafe_allow_html=True)
+    st.markdown("<div class='legend'>Solid = observed window (frame + 30 s) &nbsp; "
+                "shaded = unobserved (re-check, never assume presence) &nbsp; "
+                "marker = observed frame</div>", unsafe_allow_html=True)
     for zone in ZONES:
-        st.markdown(f"<div class='zone-title'>{zone.replace('_', ' ').title()}</div>",
+        zone_events = sorted((e for e in events if e.zone == zone),
+                             key=lambda e: e.ts_start)
+        title = zone.replace("_", " ").title()
+        st.markdown(f"<div class='zone-title'>{title} &nbsp; {len(zone_events)} frame(s)</div>",
                     unsafe_allow_html=True)
-        zone_events = [e for e in events if e.zone == zone]
-        spans = zone_timeline(events, zone)
-        observed = [(datetime.fromisoformat(s), datetime.fromisoformat(e))
-                    for s, e, kind in spans if kind == "observed"]
-        segments: list[tuple[datetime, datetime, str]] = []
-        cursor = day_start
-        for start, end in observed:
-            if start > cursor:
-                segments.append((cursor, start, "gap"))
-            segments.append((start, end, "observed"))
-            cursor = end
-        if cursor < day_end:
-            segments.append((cursor, day_end, "gap"))
+        if not zone_events:
+            st.markdown("<div class='timeline-bar'><div class='seg-gap' style='width:100%'>"
+                        "</div></div><span class='gap-chip'>No frames in range - fully "
+                        "unobserved</span>", unsafe_allow_html=True)
+            st.caption(f"Restricted hours: {hours.get(zone, 'not configured')}")
+            continue
         bars = "".join(
-            f"<div class='seg-{kind}' style='width:{(end - start).total_seconds() / TOTAL_S * 100:.4f}%' "
+            f"<div class='seg-{kind}' "
+            f"style='width:{(end - start).total_seconds() / span * 100:.4f}%' "
             f"title='{start:%H:%M} to {end:%H:%M} {kind}'></div>"
-            for start, end, kind in segments)
+            for start, end, kind in _row_segments(zone_events, first, last))
         dots = "".join(
-            f"<span class='dot' style='left:{(datetime.fromisoformat(e.ts_start) - day_start).total_seconds() / TOTAL_S * 100:.4f}%' "
+            f"<span class='dot' "
+            f"style='left:{(datetime.fromisoformat(e.ts_start) - first).total_seconds() / span * 100:.4f}%' "
             f"title='{html.escape(e.frame_id)} {e.ts_start[11:16]}'></span>"
             for e in zone_events)
+        middle = first + (last - first) / 2
         st.markdown(
             f"<div class='timeline-bar'>{bars}</div><div class='dots'>{dots}</div>"
-            f"<div class='ticks'><span>00:00</span><span>06:00</span><span>12:00</span>"
-            f"<span>18:00</span><span>24:00</span></div>", unsafe_allow_html=True)
-        for start, end, kind in spans:
-            if kind == "gap":
-                seconds = int((datetime.fromisoformat(end)
-                               - datetime.fromisoformat(start)).total_seconds())
+            f"<div class='ticks'><span>{first:%H:%M}</span><span>{middle:%H:%M}</span>"
+            f"<span>{last:%H:%M}</span></div>", unsafe_allow_html=True)
+        for earlier, later in zip(zone_events, zone_events[1:]):
+            seconds = int((datetime.fromisoformat(later.ts_start)
+                           - datetime.fromisoformat(earlier.ts_start)).total_seconds())
+            if seconds > CONTINUITY_S:
                 st.markdown(
-                    f"<span class='gap-chip'>{start[11:16]} to {end[11:16]} &nbsp; {seconds} s "
-                    f"unobserved - re-check, never assume presence</span>", unsafe_allow_html=True)
-        if not zone_events:
-            st.markdown("<span class='gap-chip'>No frames at all — 100 % unobserved</span>",
-                        unsafe_allow_html=True)
+                    f"<span class='gap-chip'>{earlier.ts_start[11:16]} to "
+                    f"{later.ts_start[11:16]} - {human(seconds)} unobserved - re-check, "
+                    f"never assume presence</span>", unsafe_allow_html=True)
         st.caption(f"Restricted hours: {hours.get(zone, 'not configured')}")
 
 
