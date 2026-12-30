@@ -8,6 +8,7 @@ from typing import Any
 import streamlit as st
 
 from drone_agent.alerts import Alert, alert_title, is_alert
+from drone_agent.coverage import human
 from drone_agent.events import Event
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -86,7 +87,7 @@ def alert_card(alert: Alert) -> str:
     """HTML card for one alert; every field is escaped before rendering."""
     esc = html.escape
     evidence = esc(", ".join(alert.evidence))
-    gaps = esc(", ".join(f"{gap} s" for gap in alert.gaps))
+    gaps = esc(", ".join(human(gap) for gap in alert.gaps))
     when = esc(alert.ts[:16].replace("T", " "))
     return (
         f"<div class='alert-card sev-{alert.severity}'>"

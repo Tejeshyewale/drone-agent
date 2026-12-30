@@ -26,7 +26,7 @@ def _alert_rows(alerts: list[Alert]) -> list[str]:
         rows.append(
             f"| {alert.severity} | {alert.rule} | {alert.ts[:16].replace('T', ' ')} "
             f"| {alert.zone} | {alert.reason} | {', '.join(alert.evidence)} "
-            f"| {', '.join(f'{g} s' for g in alert.gaps)} | {alert.action} |")
+            f"| {', '.join(human(g) for g in alert.gaps)} | {alert.action} |")
     return rows
 
 
@@ -41,7 +41,7 @@ def _gap_lines(events: list[Event]) -> list[str]:
                            - datetime.fromisoformat(start)).total_seconds())
             if seconds > CONTINUITY_S:
                 lines.append(f"- {zone}: {start[11:16]} to {end[11:16]} - "
-                             f"{seconds} s unobserved (re-check before relying on it)")
+                             f"{human(seconds)} unobserved (re-check before relying on it)")
     return lines
 
 

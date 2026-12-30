@@ -21,7 +21,7 @@ def test_details_name_the_rule_and_why_with_thresholds() -> None:
     assert "**Rule that fired:** night_intrusion" in text
     assert "**Why:**" in text and "22:00-05:00" in text
     assert "0.50" in text            # confidence threshold spelled out
-    assert "8100 s" in text          # the gap is reported
+    assert "2 h 15 min" in text         # the gap is reported as a duration
     assert "Fly to main_gate" in text
 
 
@@ -30,7 +30,7 @@ def test_details_list_every_evidence_frame_with_its_gap() -> None:
                   "Re-check required", "garage", "2026-12-29T14:00:00")
     text = details_markdown(alert, parse_scenario(FULL_DAY))
     assert "s6-f4" in text and "s6-f5" in text
-    assert "10800 s" in text and "180 s" in text
+    assert "3 h 00 min" in text and "3 min" in text
     assert "0.88" in text  # confidence of s6-f4 comes from the index
 
 

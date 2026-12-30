@@ -175,7 +175,8 @@ def render_search() -> None:
         "time": e.ts_start[11:16], "frame": e.frame_id, "zone": e.zone, "label": e.label,
         "activity": e.activity,
         "attributes": ", ".join(f"{k}={v}" for k, v in e.attributes.items()),
-        "confidence": f"{e.confidence:.2f}", "gap_s": e.gap_before_s, "entity": e.entity_id,
+        "confidence": f"{e.confidence:.2f}", "gap": human(e.gap_before_s),
+        "entity": e.entity_id,
     } for e in found]
     st.dataframe(rows, width="stretch", hide_index=True)
     st.caption(f"{len(rows)} frame(s) match.")

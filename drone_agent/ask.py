@@ -11,6 +11,7 @@ import urllib.request
 from collections import Counter
 
 from drone_agent.alerts import Alert, is_alert
+from drone_agent.coverage import human
 from drone_agent.events import Event
 
 LLM_URL = "https://api.openai.com/v1/chat/completions"
@@ -88,7 +89,8 @@ def _gap_events(events: list[Event]) -> str:
     gappy = [e for e in events if e.gap_before_s > 30]
     if not gappy:
         return "Every zone in the database was observed continuously — no unobserved stretches."
-    parts = [f"{e.zone} at {e.ts_start[11:16]} ({e.gap_before_s} s unobserved)" for e in gappy]
+    parts = [f"{e.zone} at {e.ts_start[11:16]} ({human(e.gap_before_s)} unobserved)"
+             for e in gappy]
     return ("Unobserved stretches: " + "; ".join(parts)
             + " - never assume presence across these; re-check instead."
             + cite([e.frame_id for e in gappy]))

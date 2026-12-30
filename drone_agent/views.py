@@ -15,6 +15,7 @@ from drone_agent.alerts import Alert
 from drone_agent.details import details_markdown
 from drone_agent.events import (ZONES, Event, parse_activity, parse_attributes,
                                 parse_label, parse_scenario, parse_zone, validate)
+from drone_agent.coverage import human
 from drone_agent.mapview import property_svg
 from drone_agent.rules import evaluate
 from drone_agent.ui import DB_PATH, WIDE, alert_card, empty_state, group_frames, render_kpis
@@ -102,7 +103,7 @@ def render_custom_frame() -> None:
         st.markdown(
             f"<div class='replay'>Parsed: <b>{esc(event.label)}</b> · {esc(event.zone)} · "
             f"{esc(event.activity)} · {esc(str(event.attributes) if event.attributes else 'no attributes')} · "
-            f"confidence {event.confidence:.2f} · gap {event.gap_before_s} s</div>",
+            f"confidence {event.confidence:.2f} · gap {human(event.gap_before_s)}</div>",
             unsafe_allow_html=True)
         if not found:
             st.markdown(empty_state("The rules have nothing to say about that frame."))

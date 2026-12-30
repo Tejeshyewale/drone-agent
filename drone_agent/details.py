@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from drone_agent.alerts import Alert
+from drone_agent.coverage import human
 from drone_agent.events import Event
 
 RULE_WHY = {
@@ -34,7 +35,7 @@ RULE_WHY = {
 
 def _row(alert: Alert, event: Event) -> str:
     return (f"| {event.frame_id} | {event.ts_start[11:16]} | {event.label} "
-            f"| {event.confidence:.2f} | {event.gap_before_s} s |")
+            f"| {event.confidence:.2f} | {human(event.gap_before_s)} |")
 
 
 def details_markdown(alert: Alert, events: list[Event]) -> str:
@@ -47,7 +48,7 @@ def details_markdown(alert: Alert, events: list[Event]) -> str:
     table = ("\n| frame | time | label | confidence | gap before |\n"
              "| --- | --- | --- | --- | --- |\n" + "\n".join(rows)) if rows else (
         "\nEvidence frames are not in the current index - replay the scenario to see them.")
-    gaps = ", ".join(f"{gap} s" for gap in alert.gaps) or "none recorded"
+    gaps = ", ".join(human(gap) for gap in alert.gaps) or "none recorded"
     why = RULE_WHY.get(alert.rule, "No rationale recorded for this rule.")
     return (
         f"**Rule that fired:** {alert.rule}\n\n"

@@ -49,7 +49,7 @@ def test_sample_question_truck_events() -> None:
 def test_gap_question_never_claims_presence() -> None:
     events = load("person_gap_three_min")
     text = answer("what did the drone miss?", events, evaluate(events, HOURS))
-    assert "180 s unobserved" in text
+    assert "3 min unobserved" in text
     assert "re-check" in text
     assert "never assume presence" in text
 
