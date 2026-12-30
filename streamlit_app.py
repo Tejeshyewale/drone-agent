@@ -45,11 +45,11 @@ EXAMPLES = ["What objects were in the video?", "show all truck events",
             "What did the drone miss?", "any alerts?", "where were the objects?"]
 
 
-def render_ask() -> None:
+def render_ask(scenario_events: list[Event]) -> None:
     st.markdown("<div class='section-title'>Ask the Agent</div>", unsafe_allow_html=True)
-    st.caption("Answers come only from the SQLite event index - never from guesses, "
-               "and every answer cites its frames.")
-    db_events = store.query_by_time(DB_PATH, *WIDE)
+    st.caption("Answers come only from the selected scenario's frames - never from "
+               "guesses, and every answer cites its frames.")
+    db_events = scenario_events
     alerts = evaluate(db_events)
     st.info(ask.summarize(db_events, alerts))
     st.markdown("<div class='section-title'>Example questions</div>", unsafe_allow_html=True)
@@ -123,21 +123,23 @@ def main() -> None:
     render_kpis(kpi_slot, st.session_state.events, alerts)
     map_slot.markdown(map_html(st.session_state.events, alerts),
                       unsafe_allow_html=True)
+    selected = parse_scenario(labels[chosen])  # one scenario = one scope
+    selected_alerts = evaluate(selected)
     with controls[3]:
-        day = min((e.ts_start[:10] for e in st.session_state.events), default="")
+        day = min((e.ts_start[:10] for e in selected), default="")
         st.download_button(
             "Download report", width="stretch", key="report_btn",
-            data=incident_report(st.session_state.events, alerts,
+            data=incident_report(selected, selected_alerts,
                                  st.session_state.get("decisions", [])),
             file_name=report_filename(day), mime="text/markdown",
-            disabled=not st.session_state.events)
+            disabled=not selected)
 
     tabs = st.tabs(["Live Monitor", "Timeline", "Action Queue", "Frame Search",
                     "Memory vs Single-frame", "Ask the Agent", "About"])
     with tabs[0]:
         render_live(st.session_state.events, alerts)
     with tabs[1]:
-        render_timeline(st.session_state.events)
+        render_timeline(selected)
     with tabs[2]:
         render_queue(alerts)
     with tabs[3]:
@@ -145,7 +147,7 @@ def main() -> None:
     with tabs[4]:
         render_comparison()
     with tabs[5]:
-        render_ask()
+        render_ask(selected)
     with tabs[6]:
         render_about()
 
