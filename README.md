@@ -58,7 +58,7 @@ fallback and labels it as such. To enable LLM answers, put a key in `.streamlit/
 (git-ignored, never committed):
 
 ```toml
-OPENAI_API_KEY = "sk-..."
+OPENAI_API_KEY = "sk-..." for ex only !!
 ```
 
 ## Stack
